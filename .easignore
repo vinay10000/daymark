@@ -1,0 +1,13 @@
+/node_modules/
+/android/
+/ios/
+/dist/
+.expo/
+*.tgz
+*.test.js
+fixtures.testdata.js
+*.md
+*.jks
+*.keystore
+credentials.json
+.env*

@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "Daymark",
+    "slug": "daymark-planner",
+    "version": "1.5.0",
+    "platforms": [
+      "android",
+      "ios"
+    ],
+    "orientation": "portrait",
+    "icon": "./assets/daymark.png",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "app.daymark.offlineplanner",
+      "permissions": [
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.READ_CALENDAR",
+        "android.permission.WRITE_CALENDAR"
+      ],
+      "versionCode": 6
+    },
+    "ios": {
+      "bundleIdentifier": "app.daymark.offlineplanner",
+      "supportsTablet": false
+    },
+    "plugins": [
+      "expo-notifications",
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Use Face ID to unlock Daymark."
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Show your calendar events in the Daymark timeline."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "88e0120e-d257-449b-b1c7-4278e09f762c"
+      }
+    },
+    "owner": "cyanz0"
+  }
+}

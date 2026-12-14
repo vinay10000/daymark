@@ -1,0 +1,7 @@
+plugins {
+ id 'com.android.library'
+ id 'expo-module-gradle-plugin'
+}
+group = 'app.daymark.widgets'
+version = '1.0'
+android { namespace 'app.daymark.widgets' }
