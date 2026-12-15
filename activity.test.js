@@ -1,6 +1,6 @@
-const { seed, shift } = require("./model");
-const { report, award, applyWidget, widgetData } = require("./activity");
-const { recordHabit } = require("./logic");
+const { seed, shift } = require("./src/domain/model");
+const { report, award, applyWidget, widgetData } = require("./src/domain/activity");
+const { recordHabit } = require("./src/domain/logic");
 test("a clean install contains no generated activity", () => {
   let db = seed();
   expect([db.tasks, db.habits, db.projects, db.sessions]).toEqual([

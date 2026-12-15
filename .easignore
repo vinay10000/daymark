@@ -11,3 +11,10 @@ fixtures.testdata.js
 *.keystore
 credentials.json
 .env*
+
+/.git/
+/docs/
+/release/
+/marketing/
+*.aab
+*.apk

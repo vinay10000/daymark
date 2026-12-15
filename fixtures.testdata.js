@@ -1,4 +1,4 @@
-const { uid, shift } = require("./model");
+const { uid, shift } = require("./src/domain/model");
 function seed(t) {
   return {
     projects: ["Work", "Personal", "Health"].map((name, c) => ({

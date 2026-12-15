@@ -1,6 +1,6 @@
-const { seed, shift, parse } = require("./model");
-const { finish, recordHabit } = require("./logic");
-const { widgetData, applyWidget } = require("./activity");
+const { seed, shift, parse } = require("./src/domain/model");
+const { finish, recordHabit } = require("./src/domain/logic");
+const { widgetData, applyWidget } = require("./src/domain/activity");
 test("month end returns to anchor, with no duplicate occurrences", () => {
   const task = {
     id: "a",
@@ -96,7 +96,7 @@ test("a missed yesterday breaks a widget streak before today is ticked", () => {
 test.each([0, 1, 6])(
   "widget streak after toggling a weekly goal matches the app with week start %i",
   (start) => {
-    const { stats, startWeek } = require("./logic");
+    const { stats, startWeek } = require("./src/domain/logic");
     const day = shift(startWeek("2026-12-14", start), 4);
     for (const logged of [false, true]) {
       const h = {

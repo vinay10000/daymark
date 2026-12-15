@@ -1,4 +1,4 @@
-import { schedule } from "./alerts";
+import { schedule } from "./src/services/alerts";
 import * as N from "expo-notifications";
 jest.mock("expo-notifications", () => ({
   setNotificationHandler: jest.fn(),
@@ -37,7 +37,7 @@ test("snooze schedules a single ten minute alert", async () => {
     },
   });
   N.clearLastNotificationResponse = jest.fn();
-  const cleanup = require("./alerts").listenSnooze();
+  const cleanup = require("./src/services/alerts").listenSnooze();
   await Promise.resolve();
   expect(N.scheduleNotificationAsync).toHaveBeenCalledWith(
     expect.objectContaining({

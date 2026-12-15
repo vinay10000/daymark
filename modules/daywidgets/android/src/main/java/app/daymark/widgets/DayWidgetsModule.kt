@@ -368,7 +368,10 @@ class DayWidgetsModule:Module(){
   override fun definition()=ModuleDefinition{
     Name("DayWidgets")
     Function("alarmReady"){AlarmTools.ready(requireNotNull(appContext.reactContext))}
-    Function("alarmAccess"){screen:Boolean->AlarmTools.settings(requireNotNull(appContext.reactContext),screen)}
+    Function("alarmAccess"){AlarmTools.settings(requireNotNull(appContext.reactContext))}
+    AsyncFunction("calendarEvents"){start:Double,end:Double->
+      readDayEvents(requireNotNull(appContext.reactContext),start.toLong(),end.toLong())
+    }
     AsyncFunction("alarms"){data:String->AlarmTools.schedule(requireNotNull(appContext.reactContext),data)}
     Function("pending"){prefs(requireNotNull(appContext.reactContext)).getString("events","[]") ?: "[]"}
     AsyncFunction("publish"){json:String,dark:Boolean,ack:Double->

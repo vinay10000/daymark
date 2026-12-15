@@ -2,14 +2,26 @@
   "build": {
     "preview": {
       "distribution": "internal",
-      "android": { "buildType": "apk" }
+      "android": {
+        "buildType": "apk"
+      }
     },
     "production": {
       "distribution": "internal",
       "environment": "production",
-      "android": { "buildType": "apk" }
+      "android": {
+        "buildType": "apk"
+      }
     },
-    "store": { "android": { "buildType": "app-bundle" } }
+    "store": {
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "environment": "production",
+      "distribution": "store"
+    }
   },
-  "cli": { "appVersionSource": "local" }
+  "cli": {
+    "appVersionSource": "local"
+  }
 }

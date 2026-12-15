@@ -13,10 +13,9 @@ import org.json.JSONObject
 private const val FLAGS=PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 object AlarmTools {
   fun ready(c:Context)=Build.VERSION.SDK_INT<31 || c.getSystemService(AlarmManager::class.java)!!.canScheduleExactAlarms()
-  fun settings(c:Context,screen:Boolean){
+  fun settings(c:Context){
     val action=when{
-      screen&&Build.VERSION.SDK_INT>=34->"android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT"
-      !screen&&Build.VERSION.SDK_INT>=31->Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM
+      Build.VERSION.SDK_INT>=31->Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM
       else->Settings.ACTION_APPLICATION_DETAILS_SETTINGS
     }
     val intent=Intent(action,Uri.parse("package:"+c.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -33,8 +32,8 @@ object AlarmTools {
   @Synchronized fun schedule(c:Context,raw:String){
     val prefs=c.getSharedPreferences("daymark.rings",0)
     val data=JSONObject(raw)
-    val items=data.getJSONArray("events")
     if(data.optBoolean("test")){plan(c,999,System.currentTimeMillis()+5000,data.toString());return}
+    val items=data.getJSONArray("events")
     for(i in 0 until maxOf(prefs.getInt("size",0),items.length())){
       val e=items.optJSONObject(i)
       plan(c,i,e?.optLong("at")?:0L,data.getJSONObject("options").put("title",e?.optString("title")?:"Daymark").toString())
@@ -78,7 +77,6 @@ class RingService:Service(){
      .setContentIntent(screen).setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE)
      .addAction(android.R.drawable.ic_media_pause,"Snooze",action("snooze"))
      .addAction(android.R.drawable.ic_delete,"Stop",action("stop"))
-   if(Build.VERSION.SDK_INT<34||nm.canUseFullScreenIntent())notification.setFullScreenIntent(screen,true)
    startForeground(417,notification.build())
    val timeout=options.optInt("ring",5).coerceIn(1,30)*60000L
    handler.postDelayed({stopSelf()},timeout)

@@ -43,3 +43,15 @@ yarn-error.*
 /android
 /ios
 
+
+# Local build artifacts and signing / submission credentials
+*.apk
+*.aab
+*.keystore
+.env
+.env.*
+credentials.json
+*service-account*.json
+*service_account*.json
+google-services.json
+play-credentials*.json

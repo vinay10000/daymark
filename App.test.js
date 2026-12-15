@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react-native";
 import { seed } from "./fixtures.testdata";
 import App from "./App";
-import { date, parse, shift, streak, left, clock } from "./model";
+import { date, parse, shift, streak, left, clock } from "./src/domain/model";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
@@ -17,7 +17,7 @@ jest.mock("expo-font", () => ({ useFonts: () => [true] }));
 jest.mock("@expo/vector-icons/Feather", () =>
   Object.assign(() => null, { font: {} }),
 );
-jest.mock("./alerts", () => ({
+jest.mock("./src/services/alerts", () => ({
   schedule: async () => {},
   requestAlerts: async () => true,
 }));
@@ -215,7 +215,6 @@ test("new users have empty Insights and see live records after a check-in", asyn
 jest.mock("expo-audio", () => ({
   createAudioPlayer: () => ({ play: jest.fn(), remove: jest.fn() }),
 }));
-jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn() }));
 test("measure panel updates and archive restore keeps values", async () => {
   let db = seed(date());
   Object.assign(db.habits[0], {
@@ -630,4 +629,81 @@ test("set and confirm PIN from Settings", async () => {
     "0268",
   );
   expect(screen.getByText("Turn off app lock")).toBeTruthy();
+});
+
+test("Today layout can be reordered, hidden, saved and restored", async () => {
+  await setup(seed(date()));
+  await tap("Customize Today");
+  await tap("Move Daily habits up");
+  await tap("Hide My tasks");
+  await press("Save layout");
+  expect(screen.queryByText("My tasks")).toBeNull();
+  expect((await readDB()).homeLayout).toEqual({
+    order: ["week", "next", "habits", "tasks"],
+    hidden: ["tasks"],
+  });
+  await screen.unmount();
+  await render(<App />);
+  await screen.findByText("Daily habits");
+  expect(screen.queryByText("My tasks")).toBeNull();
+  await tap("Customize Today");
+  await press("Restore default layout");
+  await press("Save layout");
+  expect(screen.getByText("My tasks")).toBeTruthy();
+});
+
+test("Focus artwork cannot occupy layout space or intercept controls", async () => {
+  await setup(seed(date()));
+  await press("Focus");
+  await press("Scenery");
+  await tap("Rain");
+  expect((await readDB()).focusEffect).toBe("Rain");
+  await press("Start session");
+  const background = within(screen.getByTestId("active-session")).getByTestId(
+    "focus-environment",
+  );
+  expect(background).toHaveStyle({ position: "absolute", top: 0, bottom: 0 });
+  expect(background.props.pointerEvents).toBe("none");
+  await fireEvent(background, "layout", {
+    nativeEvent: { layout: { width: 360, height: 720 } },
+  });
+  expect(screen.queryByTestId("weather-Rain")).toBeNull();
+  await tap("Pause");
+  expect(screen.getByLabelText("Resume")).toBeVisible();
+  await tap("Resume");
+  const alert = jest
+    .spyOn(require("react-native").Alert, "alert")
+    .mockImplementation(() => {});
+  try {
+    const count = (await readDB()).sessions.length;
+    await tap("End session");
+    expect((await readDB()).end).toBeGreaterThan(0);
+    await act(async () => alert.mock.calls.at(-1)[2][1].onPress());
+    expect((await readDB()).end).toBe(0);
+    expect((await readDB()).sessions).toHaveLength(count);
+    expect(screen.getByText("Start session")).toBeTruthy();
+  } finally {
+    alert.mockRestore();
+  }
+});
+
+test("About links to public privacy and help pages without creating an install identifier", async () => {
+  const link = jest
+    .spyOn(require("react-native").Linking, "openURL")
+    .mockResolvedValue(true);
+  try {
+    await AsyncStorage.setItem("daymark-install", "legacy");
+    await setup(seed(date()));
+    await tap("Settings");
+    await press("About");
+    await press("Privacy policy");
+    await press("Help and support");
+    expect(link.mock.calls).toEqual([
+      ["https://vinay10000.github.io/daymark/privacy/"],
+      ["https://vinay10000.github.io/daymark/support/"],
+    ]);
+    expect(await AsyncStorage.getItem("daymark-install")).toBeNull();
+  } finally {
+    link.mockRestore();
+  }
 });

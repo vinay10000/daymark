@@ -1,4 +1,4 @@
-import { stats, recordHabit, finish, gaps, move, startWeek } from "./logic";
+import { stats, recordHabit, finish, gaps, move, startWeek } from "./src/domain/logic";
 
 test("weekly goals carry a streak through rest days", () => {
   let h = { log: [], goal: 5, weekly: 2, type: "Measure" };
