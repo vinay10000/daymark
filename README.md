@@ -1,12 +1,52 @@
-# Daymark 1.5 for Android and iOS
+# Daymark for Android and iOS
+
+## Android release 1.6.1
+
+Android version code 8 uses the store profile for Google Play. The native calendar reader requests read access only. Ringing alarms keep their notification controls and no longer request automatic full-screen access. Artwork is compressed and unused scenes are removed.
+
+- [Watch the launch film](https://vinay10000.github.io/daymark/#film) or [download the MP4](docs/Daymark-Launch.mp4)
+- [Store graphics](docs/Play-Store/) and [screenshot gallery](docs/Daymark-Store-Preview.jpg)
+- [Privacy policy](https://vinay10000.github.io/daymark/privacy/), [support](https://vinay10000.github.io/daymark/support/) and [terms](https://vinay10000.github.io/daymark/terms/)
+- [Listing copy](release/LISTING.md), [Play Console instructions](release/PLAY-CONSOLE.md) and [device test plan](release/TESTING.md)
+
+Run `npx eas-cli@latest build --platform android --profile store` for a signed Android App Bundle. Use the production profile for a directly installable APK. Keep signing and submission credentials outside the repository. The website is served from docs on main. The site and store materials are excluded from EAS uploads.
+
 
 See [the recording walkthrough](RECORDING.md) for feature locations, platform limitations and the device checklist.
 
 Daymark is an Expo SDK 58 React Native planner. It starts empty, works offline and has no paid services built in. Illustrations are bundled with the app. No image model, API key or connection is needed at runtime.
 
+## Focus and Today update
+
+- Open **Focus → Scenery** to choose Sunrise lake or Aurora cabin and an atmosphere. Clouds, Rain, Fireflies and Snow animate in the preview and during a session. Still turns weather effects off. The system Reduce Motion preference takes precedence.
+- Use **Pause** or **Resume** at the bottom of a session. The down arrow minimizes it. **End** asks for confirmation and resets the timer without adding a completed session.
+- Open **Today → sliders icon** to show, hide or reorder Week calendar, Up next, My tasks and Daily habits. Choose **Save layout** to keep changes. To undo customizations, choose **Restore default layout** and save.
+- Section moves, day selection, timer state changes and scenery choices have brief visual feedback.
+
+## Source guide
+
+The Expo entry point in `index.js` registers `App.js`, which loads fonts and local data. The app retains the existing storage key, app identifiers and planner format.
+
+| Path | Responsibility |
+| --- | --- |
+| src/navigation | Planner state, tab switching and sheet composition |
+| src/screens | Today, Plan, Focus and Habits |
+| src/features | Feature-specific components, selectors and hooks |
+| src/domain | Data validation, calendar calculations, tasks, habits and rewards |
+| src/hooks | Persistence, app clock, reminders and widget lifecycle |
+| src/services | Notifications, audio, device feedback and backups |
+| src/ui and src/i18n | Shared controls, typography, theme, motion and translations |
+| modules/daywidgets | Native Android integration |
+
+Run `npm ci` followed by `npm test`. Run `npx expo export --platform android --platform ios` to check production JavaScript bundles. Verify animation smoothness, large text, safe areas and touch targets on a device before distribution.
+
+## What changed in 1.6
+
+Daymark pairs Fraunces headings with DM Sans by default. Choose a different typeface under Appearance to use it throughout the interface. The navigation, calendar, task lists, timer, habit charts and sheets share updated light and dark themes. The production APK uses Android version code 7.
+
 ## What changed in 1.5
 
-- Start a session from Focus or tap the play icon on a task. Tap the center control to pause or resume. The top left arrow minimizes the timer. Reopen it by tapping the Focus landscape or the running timer banner.
+- Start a session from Focus or tap the play icon on a task. Tap the bottom control to pause or resume. The top left arrow minimizes the timer. Reopen it by tapping the Focus landscape or the running timer banner.
 - Choose Sunrise lake or Aurora cabin under Scenery. Music is off by default. Tap the top right sound control to change it. The app remembers your choice and plays its bundled 96-second instrumental loop while the session screen is open and running. Leaving that screen stops the music. The countdown continues when minimized.
 - In Habits → Insights choose a 7-, 14- or 30-day window, filter by habit and tap a bar to inspect a day. A dash means no goals are counted for that period. The annual heatmap, month comparison and personal records follow the chart.
 - Settings → Backup retains JSON export and restore. Online sync and automatic network transfers were removed. The app attempts to remove the old endpoint settings on launch. Copies already saved on a remote server remain there.
@@ -63,7 +103,7 @@ The app schedules up to 50 timed task and habit reminders with a two-week lookah
 
 ## Rebuild
 
-Extract into a short path. Use Node.js 24 and npm. The app is linked to the owner's Expo project. Retain that project, Android package ID and signing key for installable updates. This release uses Android version code 6. Keep modules/daywidgets in the project.
+Extract into a short path. Use Node.js 24 and npm. The app is linked to the owner's Expo project. Retain that project, Android package ID and signing key for installable updates. This release uses Android version code 8. Keep modules/daywidgets in the project.
 
     npm ci
     npm test
